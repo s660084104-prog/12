@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base target="_top">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&family=Itim&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/material_green.css">
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #1d976c 0%, #93f9b9 100%);
+            --primary-color: #1d976c;
+            --text-color: #2d3436;
+            --bg-color: #f0f9f4;
+        }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .lang-switcher {
+            margin-bottom: 20px;
+            background: white;
+            padding: 5px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(29, 151, 108, 0.1);
+        }
+
+        .lang-btn {
+            border: none;
+            background: none;
+            padding: 8px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.3s;
+            color: #888;
+        }
+
+        .lang-btn.active {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .form-container {
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 15px 40px rgba(29, 151, 108, 0.15);
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid rgba(147, 249, 185, 0.3);
+        }
+
+        .highlight {
+            font-family: 'Itim', cursive;
+            color: #2ecc71;
+            font-size: 1.1rem;
+        }
+
+        h3 {
+            color: #0b4d36;
+            font-weight: 600;
+        }
+
+        .form-label {
+            color: #1d976c;
+            font-weight: 500;
+        }
+
+        .form-control {
+            border-radius: 15px;
+            border: 1px solid #d1e7dd;
+            padding: 12px 15px;
+            background-color: #f9fffb;
+        }
+
+        .btn-round {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 50px;
+            font-weight: 500;
+            font-size: 1.1rem;
+            width: 100%;
+            transition: 0.4s;
+            box-shadow: 0 6px 20px rgba(29, 151, 108, 0.3);
+            margin-top: 10px;
+            display: block;
+        }
+
+        .btn-round:hover {
+            transform: translateY(-3px);
+            opacity: 0.95;
+        }
+
+        /* ตกแต่ง Placeholder */
+        .form-control::placeholder {
+            color: #d1d1d1 !important;
+            opacity: 1;
+        }
+
+        /* โซนรายละเอียดที่จะเด้งออกมา */
+        .details-container {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 15px;
+            background-color: #f9fffb;
+            border-left: 3px solid #1d976c;
+            border-radius: 10px;
+        }
+
+        .form-control-sm {
+            font-size: 0.85rem;
+            border-style: dashed;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="lang-switcher">
+    <button class="lang-btn active" onclick="changeLang('th', this)">TH</button>
+    <button class="lang-btn" onclick="changeLang('en', this)">EN</button>
+</div>
+
+<div class="form-container">
+    <div class="text-center mb-4">
+        <h3 id="txt-title">ระบบจองเยี่ยมชมโรงงาน</h3>
+        <p class="highlight" id="txt-subtitle"></p>
+    </div>
+
+    <form id="visitForm" onsubmit="handleFormSubmit(this)">
+        <div class="mb-3">
+            <label class="form-label" id="lbl-company">ชื่อบริษัท/หน่วยงาน</label>
+            <input type="text" class="form-control" name="company" id="input-company" placeholder="ระบุชื่อบริษัท" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" id="lbl-name">ชื่อ-นามสกุล ผู้ติดต่อ</label>
+            <input type="text" class="form-control" name="visitor_name" id="input-name" placeholder="ระบุชื่อผู้ติดต่อ" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" id="lbl-visitors">จำนวนผู้เข้าชม (คน)</label>
+            <input type="text" class="form-control" name="visitor_count" id="input-visitors" placeholder="ระบุจำนวนคน" oninput="this.value = this.value.replace(/[^0-9]/g, '');" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" id="lbl-options">การรับรองเพิ่มเติม</label>
+            <div class="mt-1">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="need_snack" id="check-snack" onchange="toggleDetails('snack-details', this)">
+                    <label class="form-check-label" for="check-snack" id="txt-snack">อาหารว่าง/เบรค</label>
+                    <div id="snack-details" class="details-container">
+                        <input type="text" class="form-control form-control-sm" name="snack_note" id="input-snack-note" placeholder="แจ้งรายละเอียด เช่น แพ้อาหาร...">
+                    </div>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="need_stay" id="check-stay" onchange="toggleDetails('stay-details', this)">
+                    <label class="form-check-label" for="check-stay" id="txt-stay">ที่พัก</label>
+                    <div id="stay-details" class="details-container">
+                        <div class="row g-2">
+                            <div class="col-4">
+                                <input type="text" class="form-control form-control-sm" name="stay_count" id="input-stay-count" placeholder="กี่ห้อง" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+                            </div>
+                            <div class="col-8">
+                                <input type="text" class="form-control form-control-sm" name="stay_type" id="input-stay-type" placeholder="เตียงเดี่ยว/คู่">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="need_room" id="check-room" onchange="toggleDetails('room-details', this)">
+                    <label class="form-check-label" for="check-room" id="txt-room">ห้องประชุม</label>
+                    <div id="room-details" class="details-container">
+                        <input type="text" class="form-control form-control-sm" name="room_note" id="input-room-note" placeholder="ระบุอุปกรณ์ที่ต้องการ">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" id="lbl-phone">เบอร์โทรศัพท์</label>
+            <input type="tel" class="form-control" name="phone" id="input-phone" placeholder="ระบุเฉพาะตัวเลข" oninput="this.value = this.value.replace(/[^0-9]/g, '');" maxlength="10" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" id="lbl-date">วันที่ต้องการเข้าเยี่ยมชม</label>
+            <input type="text" class="form-control" name="visit_date" id="visit_date" placeholder="เลือกวันที่" required>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label" id="lbl-reason">วัตถุประสงค์และรายละเอียดอื่นๆ</label>
+            <textarea class="form-control" name="reason" id="input-reason" rows="3" placeholder="ระบุรายละเอียดเพิ่มเติม..."></textarea>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn btn-round" onclick="alert('บันทึกข้อมูลสำเร็จแล้ว')">บันทึกข้อมูล</button>
+
+
+
+    </form>
+
+    <div id="output" class="mt-4 text-center"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/th.js"></script>
+
+<script>
+    const translations = {
+        th: {
+            title: "ระบบจองเยี่ยมชมโรงงาน",
+            lbl_company: "ชื่อบริษัท/หน่วยงาน",
+            ph_company: "ระบุชื่อบริษัท",
+            lbl_name: "ชื่อ-นามสกุล ผู้ติดต่อ",
+            ph_name: "ระบุชื่อผู้ติดต่อ",
+            lbl_visitors: "จำนวนผู้เข้าชม (คน)",
+            ph_visitors: "ระบุจำนวนคน",
+            txt_snack: "อาหารว่าง/เบรค",
+            ph_snack: "แจ้งรายละเอียด เช่น แพ้อาหาร...",
+            txt_stay: "ที่พัก",
+            ph_stay_count: "กี่ห้อง",
+            ph_stay_type: "เตียงเดี่ยว/คู่",
+            txt_room: "ห้องประชุม",
+            ph_room: "ระบุอุปกรณ์ที่ต้องการ",
+            lbl_phone: "เบอร์โทรศัพท์",
+            ph_phone: "เช่น 0812345678",
+            lbl_date: "วันที่ต้องการเข้าเยี่ยมชม",
+            lbl_reason: "วัตถุประสงค์และรายละเอียดอื่นๆ",
+            ph_reason: "ระบุรายละเอียดเพิ่มเติม...",
+            btn_submit: "บันทึกข้อมูล",
+            waiting: "กำลังบันทึกข้อมูล..."
+        },
+        en: {
+            title: "Factory Visit Registration",
+            lbl_company: "Company Name",
+            ph_company: "Enter company name",
+            lbl_name: "Contact Name",
+            ph_name: "Enter contact person",
+            lbl_visitors: "Visitors Count",
+            ph_visitors: "No. of people",
+            txt_snack: "Snacks/Break",
+            ph_snack: "e.g. Food allergy...",
+            txt_stay: "Accommodation",
+            ph_stay_count: "Rooms",
+            ph_stay_type: "Single/Twin",
+            txt_room: "Meeting Room",
+            ph_room: "Specify equipment",
+            lbl_phone: "Phone Number",
+            ph_phone: "e.g. 0812345678",
+            lbl_date: "Visit Date",
+            lbl_reason: "Objectives & Details",
+            ph_reason: "More information...",
+            btn_submit: "Save Data",
+            waiting: "Saving..."
+        }
+    };
+
+    let currentLang = 'th';
+    const fp = flatpickr("#visit_date", {
+        locale: "th",
+        dateFormat: "d/m/Y",
+        minDate: "today",
+        altInput: true,
+        altFormat: "j F Y",
+    });
+
+    // ฟังก์ชัน เปิด-ปิด ช่องรายละเอียด
+    function toggleDetails(id, checkbox) {
+        const detailBox = document.getElementById(id);
+        detailBox.style.display = checkbox.checked ? 'block' : 'none';
+        if (!checkbox.checked) {
+            detailBox.querySelectorAll('input').forEach(i => i.value = '');
+        }
+    }
+
+    function changeLang(lang, btn) {
+        currentLang = lang;
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const t = translations[lang];
+        document.getElementById('txt-title').innerText = t.title;
+        document.getElementById('lbl-company').innerText = t.lbl_company;
+        document.getElementById('input-company').placeholder = t.ph_company;
+        document.getElementById('lbl-name').innerText = t.lbl_name;
+        document.getElementById('input-name').placeholder = t.ph_name;
+        document.getElementById('lbl-visitors').innerText = t.lbl_visitors;
+        document.getElementById('input-visitors').placeholder = t.ph_visitors;
+        document.getElementById('txt-snack').innerText = t.txt_snack;
+        document.getElementById('input-snack-note').placeholder = t.ph_snack;
+        document.getElementById('txt-stay').innerText = t.txt_stay;
+        document.getElementById('input-stay-count').placeholder = t.ph_stay_count;
+        document.getElementById('input-stay-type').placeholder = t.ph_stay_type;
+        document.getElementById('txt-room').innerText = t.txt_room;
+        document.getElementById('input-room-note').placeholder = t.ph_room;
+        document.getElementById('lbl-phone').innerText = t.lbl_phone;
+        document.getElementById('input-phone').placeholder = t.ph_phone;
+        document.getElementById('lbl-date').innerText = t.lbl_date;
+        document.getElementById('lbl-reason').innerText = t.lbl_reason;
+        document.getElementById('input-reason').placeholder = t.ph_reason;
+        document.getElementById('submitBtn').innerText = t.btn_submit;
+
+        fp.set("locale", lang);
+    }
+
+    function handleFormSubmit(formObject) {
+        event.preventDefault();
+        const btn = document.getElementById('submitBtn');
+        const output = document.getElementById('output');
+        btn.disabled = true;
+        btn.innerText = translations[currentLang].waiting;
+
+        google.script.run
+            .withSuccessHandler(function(msg) {
+                output.innerHTML = '<span class="text-success">' + msg + '</span>';
+                document.getElementById("visitForm").reset();
+                // ซ่อนช่องรายละเอียดหลัง reset
+                document.querySelectorAll('.details-container').forEach(d => d.style.display = 'none');
+                btn.disabled = false;
+                btn.innerText = translations[currentLang].btn_submit;
+            })
+            .processForm(formObject);
+    }
+</script>
+
+</body>
+</html>
